@@ -61,7 +61,7 @@
 
 <section class="hero" id="home">
   <h1>Welcome to Selnu</h1>
-  <p>A modern adult content platform. Create photos, videos & live shows. Get paid securely. Your content stays private.</p>
+  <p>Upload your hottest bikini pics, titties, and exclusive adult content. Get paid securely. Your content stays private.</p>
   <a href="#apply" class="btn">Join as a Model</a>
   <a href="#login" class="btn" style="background:#333; margin-left:12px;">Sign In</a>
 </section>
@@ -71,7 +71,7 @@
   <div class="features">
     <div class="feature-card"><h3>1. Apply</h3><p>Fill the short application form and submit your details for review.</p></div>
     <div class="feature-card"><h3>2. Get Approved</h3><p>After review you receive access and support to start.</p></div>
-    <div class="feature-card"><h3>3. Create & Earn</h3><p>Upload photos, videos or go live and get paid.</p></div>
+    <div class="feature-card"><h3>3. Upload & Earn</h3><p>Upload bikini pics, titties, videos or go live and get paid.</p></div>
     <div class="feature-card"><h3>4. Stay Protected</h3><p>Strong privacy tools. Your content is secure.</p></div>
   </div>
 </section>
@@ -89,7 +89,7 @@
         <label>Content Preference</label>
         <select name="contentType" required>
           <option value="">Select option</option>
-          <option value="photos">Photos only</option>
+          <option value="photos">Bikini & Titties Photos</option>
           <option value="videos">Photos + Videos</option>
           <option value="live">Live shows & Private chats</option>
           <option value="all">All of the above</option>
@@ -115,25 +115,43 @@
 </section>
 
 <section id="uploadSection" class="hidden">
-  <h2>Upload Your Picture</h2>
+  <h2>Upload Your Bikini Pics & Titties</h2>
   <div class="form-box">
     <form id="uploadForm" enctype="multipart/form-data">
-      <div class="form-group"><label>Select Photo</label><input type="file" name="photo" accept="image/*" required></div>
+      <div class="form-group"><label>Select Photo (Bikini / Titties)</label><input type="file" name="photo" accept="image/*" required></div>
       <button type="submit" class="btn" style="width:100%;" id="uploadBtn">Upload Picture</button>
       <div id="uploadMessage" class="message"></div>
     </form>
   </div>
 </section>
 
+<!-- ADMIN SECTION -->
 <section id="admin">
   <h2>Admin Dashboard</h2>
-  <div class="admin-tabs">
-    <button class="active" onclick="loadAdminData('logins')">Logins</button>
-    <button onclick="loadAdminData('users')">Users</button>
-    <button onclick="loadAdminData('uploads')">Uploaded Pictures</button>
+
+  <div id="adminLoginBox" class="form-box">
+    <form id="adminLoginForm">
+      <div class="form-group"><label>Admin Email</label><input type="email" name="email" required></div>
+      <div class="form-group"><label>Admin Password</label><input type="password" name="password" required></div>
+      <button type="submit" class="btn" style="width:100%;">Admin Login</button>
+      <div id="adminLoginMessage" class="message"></div>
+    </form>
   </div>
-  <div class="admin-content">
-    <div id="adminResult">Click a button above to load data...</div>
+
+  <div id="adminPanel" class="hidden">
+    <div style="text-align:center; margin-bottom:20px;">
+      <button class="btn" onclick="adminLogout()" style="background:#555;">Logout Admin</button>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="active" onclick="loadAdminData('logins')">Logins</button>
+      <button onclick="loadAdminData('users')">Users</button>
+      <button onclick="loadAdminData('uploads')">Uploaded Pictures</button>
+    </div>
+
+    <div class="admin-content">
+      <div id="adminResult">Click a button above to load data...</div>
+    </div>
   </div>
 </section>
 
@@ -143,13 +161,14 @@
 </footer>
 
 <script>
-  // ⚠️ CHANGE THIS to your Render backend URL (no trailing slash)
+  // Your Render backend URL
   const BASE_URL = "https://selnumky.onrender.com";
 
   const API = {
     apply:   `${BASE_URL}/api/apply`,
     login:   `${BASE_URL}/api/login`,
     upload:  `${BASE_URL}/api/upload`,
+    adminLogin: `${BASE_URL}/api/admin/login`,
     logins:  `${BASE_URL}/api/admin/logins`,
     users:   `${BASE_URL}/api/admin/users`,
     uploads: `${BASE_URL}/api/admin/uploads`
@@ -167,6 +186,14 @@
     }
   }
   checkLogin();
+
+  function checkAdminLogin() {
+    if (localStorage.getItem('selnuAdminToken')) {
+      document.getElementById('adminLoginBox').classList.add('hidden');
+      document.getElementById('adminPanel').classList.remove('hidden');
+    }
+  }
+  checkAdminLogin();
 
   function showMessage(id, text, type) {
     const el = document.getElementById(id);
@@ -240,14 +267,43 @@
     btn.disabled = false; btn.textContent = 'Upload Picture';
   });
 
-  // Logout
   document.getElementById('logoutBtn').addEventListener('click', (e) => {
     e.preventDefault();
     localStorage.removeItem('selnuUser');
     location.reload();
   });
 
-  // Admin
+  // Admin Login
+  document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target).entries());
+
+    try {
+      const res = await fetch(API.adminLogin, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const result = await res.json();
+
+      if (res.ok) {
+        localStorage.setItem('selnuAdminToken', result.token);
+        document.getElementById('adminLoginBox').classList.add('hidden');
+        document.getElementById('adminPanel').classList.remove('hidden');
+        showMessage('adminLoginMessage', 'Admin login successful!', 'success');
+      } else {
+        showMessage('adminLoginMessage', result.message || 'Wrong credentials', 'error');
+      }
+    } catch {
+      showMessage('adminLoginMessage', 'Cannot connect to server', 'error');
+    }
+  });
+
+  function adminLogout() {
+    localStorage.removeItem('selnuAdminToken');
+    location.reload();
+  }
+
   async function loadAdminData(type) {
     document.querySelectorAll('.admin-tabs button').forEach(btn => btn.classList.remove('active'));
     if (event && event.target) event.target.classList.add('active');
@@ -255,9 +311,20 @@
     const resultDiv = document.getElementById('adminResult');
     resultDiv.innerHTML = 'Loading...';
 
+    const token = localStorage.getItem('selnuAdminToken');
+
     try {
-      const res = await fetch(API[type]);
+      const res = await fetch(API[type], {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
       const data = await res.json();
+
+      if (!res.ok) {
+        resultDiv.innerHTML = `<p style="color:#ff6b6b;">${data.message || 'Access denied'}</p>`;
+        return;
+      }
 
       if (!data || data.length === 0) {
         resultDiv.innerHTML = '<p>No data found.</p>';
@@ -302,7 +369,7 @@
       resultDiv.innerHTML = html;
 
     } catch (err) {
-      resultDiv.innerHTML = '<p style="color:#ff6b6b;">Cannot connect to backend. Make sure the server is running on Render.</p>';
+      resultDiv.innerHTML = '<p style="color:#ff6b6b;">Cannot connect to backend.</p>';
     }
   }
 </script>
