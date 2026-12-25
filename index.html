@@ -22,7 +22,7 @@
     .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 25px; }
     .feature-card { background: #1e1e1e; padding: 28px; border-radius: 12px; text-align: center; border: 1px solid #333; }
     .feature-card h3 { color: #ff4d6d; margin-bottom: 12px; }
-    .form-box { background: #1e1e1e; padding: 35px; border-radius: 12px; max-width: 480px; margin: 0 auto; border: 1px solid #333; }
+    .form-box { background: #1e1e1e; padding: 35px; border-radius: 12px; max-width: 520px; margin: 0 auto; border: 1px solid #333; }
     .form-group { margin-bottom: 18px; }
     .form-group label { display: block; margin-bottom: 6px; font-size: 14px; }
     .form-group input, .form-group select, .form-group textarea {
@@ -42,6 +42,7 @@
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #333; }
     th { color: #ff4d6d; }
     .img-preview { max-width: 80px; border-radius: 6px; }
+    .download-btn { background: #4caf50; color: white; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 13px; }
   </style>
 </head>
 <body>
@@ -69,9 +70,9 @@
 <section id="how">
   <h2>How It Works</h2>
   <div class="features">
-    <div class="feature-card"><h3>1. Apply</h3><p>Fill the short application form and submit your details for review.</p></div>
-    <div class="feature-card"><h3>2. Get Approved</h3><p>After review you receive access and support to start.</p></div>
-    <div class="feature-card"><h3>3. Upload & Earn</h3><p>Upload bikini pics, titties, videos or go live and get paid.</p></div>
+    <div class="feature-card"><h3>1. Apply</h3><p>Fill the short application form and submit your details.</p></div>
+    <div class="feature-card"><h3>2. Verification</h3><p>Answer interview questions + upload a short verification video.</p></div>
+    <div class="feature-card"><h3>3. Upload & Earn</h3><p>Upload bikini pics, titties, videos and get paid.</p></div>
     <div class="feature-card"><h3>4. Stay Protected</h3><p>Strong privacy tools. Your content is secure.</p></div>
   </div>
 </section>
@@ -114,11 +115,52 @@
   </div>
 </section>
 
+<!-- VERIFICATION / INTERVIEW SECTION -->
+<section id="verifySection" class="hidden">
+  <h2>Model Verification Interview</h2>
+  <div class="form-box">
+    <p style="margin-bottom:20px; color:#ccc; text-align:center;">
+      Please answer the questions and upload a short video of yourself (face + body) to prove you are real.
+    </p>
+    <form id="verifyForm" enctype="multipart/form-data">
+      <div class="form-group">
+        <label>1. Have you worked as a model before?</label>
+        <select name="experience" required>
+          <option value="">Select</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+          <option value="Beginner">I'm a beginner</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>2. Are you comfortable showing your body (bikini / topless / nude)?</label>
+        <select name="comfort" required>
+          <option value="">Select</option>
+          <option value="Bikini only">Bikini only</option>
+          <option value="Topless">Topless / Titties</option>
+          <option value="Full nude">Full nude</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>3. Why do you want to join Selnu?</label>
+        <textarea name="reason" rows="3" required></textarea>
+      </div>
+      <div class="form-group">
+        <label>4. Upload a short verification video (show your face and body)</label>
+        <input type="file" name="video" accept="video/*" required>
+      </div>
+      <button type="submit" class="btn" style="width:100%;" id="verifyBtn">Submit Verification</button>
+      <div id="verifyMessage" class="message"></div>
+    </form>
+  </div>
+</section>
+
+<!-- UPLOAD SECTION -->
 <section id="uploadSection" class="hidden">
   <h2>Upload Your Bikini Pics & Titties</h2>
   <div class="form-box">
     <form id="uploadForm" enctype="multipart/form-data">
-      <div class="form-group"><label>Select Photo (Bikini / Titties)</label><input type="file" name="photo" accept="image/*" required></div>
+      <div class="form-group"><label>Select Photo</label><input type="file" name="photo" accept="image/*" required></div>
       <button type="submit" class="btn" style="width:100%;" id="uploadBtn">Upload Picture</button>
       <div id="uploadMessage" class="message"></div>
     </form>
@@ -146,7 +188,8 @@
     <div class="admin-tabs">
       <button class="active" onclick="loadAdminData('logins')">Logins</button>
       <button onclick="loadAdminData('users')">Users</button>
-      <button onclick="loadAdminData('uploads')">Uploaded Pictures</button>
+      <button onclick="loadAdminData('uploads')">Photos</button>
+      <button onclick="loadAdminData('verifications')">Verifications</button>
     </div>
 
     <div class="admin-content">
@@ -161,17 +204,18 @@
 </footer>
 
 <script>
-  // Your Render backend URL
   const BASE_URL = "https://selnumky.onrender.com";
 
   const API = {
-    apply:   `${BASE_URL}/api/apply`,
-    login:   `${BASE_URL}/api/login`,
-    upload:  `${BASE_URL}/api/upload`,
+    apply: `${BASE_URL}/api/apply`,
+    login: `${BASE_URL}/api/login`,
+    upload: `${BASE_URL}/api/upload`,
+    verify: `${BASE_URL}/api/verify`,
     adminLogin: `${BASE_URL}/api/admin/login`,
-    logins:  `${BASE_URL}/api/admin/logins`,
-    users:   `${BASE_URL}/api/admin/users`,
-    uploads: `${BASE_URL}/api/admin/uploads`
+    logins: `${BASE_URL}/api/admin/logins`,
+    users: `${BASE_URL}/api/admin/users`,
+    uploads: `${BASE_URL}/api/admin/uploads`,
+    verifications: `${BASE_URL}/api/admin/verifications`
   };
 
   function checkLogin() {
@@ -182,6 +226,7 @@
       document.getElementById('userInfo').classList.remove('hidden');
       document.getElementById('logoutBtn').classList.remove('hidden');
       document.getElementById('loginLink').classList.add('hidden');
+      document.getElementById('verifySection').classList.remove('hidden');
       document.getElementById('uploadSection').classList.remove('hidden');
     }
   }
@@ -248,7 +293,31 @@
     btn.disabled = false; btn.textContent = 'Sign In';
   });
 
-  // Upload
+  // Verification
+  document.getElementById('verifyForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('verifyBtn');
+    btn.disabled = true; btn.textContent = 'Submitting...';
+
+    const formData = new FormData(e.target);
+    const user = JSON.parse(localStorage.getItem('selnuUser') || '{}');
+    formData.append('email', user.email || 'unknown');
+
+    try {
+      const res = await fetch(API.verify, {
+        method: 'POST',
+        body: formData
+      });
+      const result = await res.json();
+      showMessage('verifyMessage', result.message || (res.ok ? 'Verification submitted!' : 'Failed'), res.ok ? 'success' : 'error');
+      if (res.ok) e.target.reset();
+    } catch {
+      showMessage('verifyMessage', 'Cannot connect to server', 'error');
+    }
+    btn.disabled = false; btn.textContent = 'Submit Verification';
+  });
+
+  // Upload Photo
   document.getElementById('uploadForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = document.getElementById('uploadBtn');
@@ -277,7 +346,6 @@
   document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.target).entries());
-
     try {
       const res = await fetch(API.adminLogin, {
         method: 'POST',
@@ -285,7 +353,6 @@
         body: JSON.stringify(data)
       });
       const result = await res.json();
-
       if (res.ok) {
         localStorage.setItem('selnuAdminToken', result.token);
         document.getElementById('adminLoginBox').classList.add('hidden');
@@ -310,14 +377,11 @@
 
     const resultDiv = document.getElementById('adminResult');
     resultDiv.innerHTML = 'Loading...';
-
     const token = localStorage.getItem('selnuAdminToken');
 
     try {
       const res = await fetch(API[type], {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
+        headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await res.json();
 
@@ -354,13 +418,27 @@
       }
 
       if (type === 'uploads') {
-        html += '<th>Email</th><th>Time</th><th>Preview</th><th>Link</th></tr></thead><tbody>';
+        html += '<th>Email</th><th>Time</th><th>Preview</th><th>Download</th></tr></thead><tbody>';
         data.forEach(item => {
           html += `<tr>
             <td>${item.email}</td>
             <td>${item.time}</td>
             <td><img src="${item.url}" class="img-preview" onerror="this.style.display='none'"></td>
-            <td><a href="${item.url}" target="_blank" style="color:#ff4d6d;">Open</a></td>
+            <td><a href="${item.url}" class="download-btn" download target="_blank">Download</a></td>
+          </tr>`;
+        });
+      }
+
+      if (type === 'verifications') {
+        html += '<th>Email</th><th>Experience</th><th>Comfort</th><th>Reason</th><th>Video</th><th>Time</th></tr></thead><tbody>';
+        data.forEach(item => {
+          html += `<tr>
+            <td>${item.email}</td>
+            <td>${item.experience}</td>
+            <td>${item.comfort}</td>
+            <td>${item.reason}</td>
+            <td><a href="${item.videoUrl}" class="download-btn" download target="_blank">Download Video</a></td>
+            <td>${item.time}</td>
           </tr>`;
         });
       }
